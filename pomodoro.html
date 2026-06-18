@@ -6,221 +6,106 @@
 <title>番茄钟 🍅</title>
 <style>
   :root {
-    --accent: #ff5e7a;
-    --accent-soft: rgba(255, 94, 122, 0.6);
-    --break-color: #5eeab4;
-    --break-soft: rgba(94, 234, 180, 0.55);
-    --long-break-color: #64b5f6;
-    --long-break-soft: rgba(100, 181, 246, 0.55);
-    --glass-bg: rgba(255, 255, 255, 0.06);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-highlight: rgba(255, 255, 255, 0.08);
-    --text-primary: rgba(255, 255, 255, 0.92);
-    --text-secondary: rgba(255, 255, 255, 0.5);
-    --ring-track: rgba(255, 255, 255, 0.08);
-    --radius: 36px;
-    --radius-sm: 18px;
-    --transition: 0.4s cubic-bezier(0.22, 0.9, 0.18, 1);
+    --bg: #1a1a2e;
+    --card-bg: #16213e;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0b8;
+    --accent: #e94560;
+    --accent-glow: rgba(233, 69, 96, 0.3);
+    --break-color: #4ecca3;
+    --break-glow: rgba(78, 204, 163, 0.3);
+    --long-break-color: #3498db;
+    --long-break-glow: rgba(52, 152, 219, 0.3);
+    --btn-bg: #252545;
+    --btn-hover: #303060;
+    --ring-bg: #252545;
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    --radius: 24px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* ══════════════════════════════════════
-     Animated background orbs (液态玻璃光球)
-     ══════════════════════════════════════ */
   body {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    background: #0d0d14;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
-    overflow: hidden;
-    transition: --orb1-color 0.8s ease, --orb2-color 0.8s ease, --orb3-color 0.8s ease;
+    transition: background var(--transition);
   }
 
-  /* Light orbs container */
-  .bg-orbs {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
+  body.break-mode { background: #1a2e2a; }
+  body.long-break-mode { background: #1a2436; }
 
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.55;
-    animation: orbFloat 14s ease-in-out infinite;
-  }
-
-  .orb-1 {
-    width: 500px; height: 500px;
-    background: radial-gradient(circle, #ff5e7a 0%, transparent 70%);
-    top: -15%; left: -10%;
-    animation-delay: 0s;
-    animation-duration: 16s;
-  }
-
-  .orb-2 {
-    width: 420px; height: 420px;
-    background: radial-gradient(circle, #7c5cf0 0%, transparent 70%);
-    bottom: -18%; right: -8%;
-    animation-delay: -5s;
-    animation-duration: 18s;
-  }
-
-  .orb-3 {
-    width: 350px; height: 350px;
-    background: radial-gradient(circle, #ffb347 0%, transparent 70%);
-    top: 40%; left: 50%;
-    animation-delay: -9s;
-    animation-duration: 15s;
-  }
-
-  /* Mode-specific orb tints */
-  body.break-mode .orb-1 { background: radial-gradient(circle, #5eeab4 0%, transparent 70%); }
-  body.break-mode .orb-2 { background: radial-gradient(circle, #2dd4bf 0%, transparent 70%); }
-  body.break-mode .orb-3 { background: radial-gradient(circle, #a5f3c5 0%, transparent 70%); }
-
-  body.long-break-mode .orb-1 { background: radial-gradient(circle, #64b5f6 0%, transparent 70%); }
-  body.long-break-mode .orb-2 { background: radial-gradient(circle, #818cf8 0%, transparent 70%); }
-  body.long-break-mode .orb-3 { background: radial-gradient(circle, #a78bfa 0%, transparent 70%); }
-
-  @keyframes orbFloat {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    25%  { transform: translate(8%, -6%) scale(1.08); }
-    50%  { transform: translate(-4%, 10%) scale(0.94); }
-    75%  { transform: translate(-10%, -4%) scale(1.04); }
-  }
-
-  /* ══════════════════════════════════════
-     Glass card
-     ══════════════════════════════════════ */
   .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 48px 44px 36px;
+    text-align: center;
     position: relative;
-    z-index: 1;
     width: 420px;
     max-width: 95vw;
-    padding: 44px 40px 36px;
-    text-align: center;
-
-    /* Glass core */
-    background: var(--glass-bg);
-    backdrop-filter: blur(60px) saturate(180%);
-    -webkit-backdrop-filter: blur(60px) saturate(180%);
-
-    /* Continuous curve (iOS style) */
-    border-radius: var(--radius);
-
-    /* Glass border — thin, light */
-    border: 1px solid var(--glass-border);
-
-    /* Layered shadows for depth */
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.25),
-      0 2px 8px rgba(0, 0, 0, 0.15),
-      inset 0 1px 0 var(--glass-highlight),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-
     transition: all var(--transition);
   }
 
-  /* Subtle inner light reflection at top */
-  .card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 20px; right: 20px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-    border-radius: 1px;
-    pointer-events: none;
-  }
-
-  /* Card hover — slight brightness lift */
-  .card:hover {
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.3),
-      0 4px 12px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-  }
-
-  /* ══════════════════════════════════════
-     Settings gear
-     ══════════════════════════════════════ */
+  /* ── Settings gear ── */
   .settings-btn {
     position: absolute;
-    top: 16px; right: 18px;
-    width: 40px; height: 40px;
+    top: 18px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    background: transparent;
     color: var(--text-secondary);
-    font-size: 19px;
+    font-size: 20px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all var(--transition);
     z-index: 2;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
   }
-  .settings-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.15);
-    transform: rotate(60deg);
-    box-shadow: 0 0 20px rgba(255,255,255,0.06);
-  }
+  .settings-btn:hover { color: #fff; transform: rotate(60deg); }
 
-  /* ══════════════════════════════════════
-     Mode label
-     ══════════════════════════════════════ */
+  /* ── Mode label ── */
   .mode-label {
     display: inline-block;
-    padding: 6px 20px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
-    margin-bottom: 28px;
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 24px;
     transition: all var(--transition);
   }
   .mode-label.focus {
-    background: rgba(255, 94, 122, 0.12);
-    color: #ff8fa3;
-    box-shadow: 0 4px 16px rgba(255, 94, 122, 0.12);
+    background: rgba(233, 69, 96, 0.15);
+    color: var(--accent);
   }
   .mode-label.short-break {
-    background: rgba(94, 234, 180, 0.1);
-    color: #7ef0c2;
-    box-shadow: 0 4px 16px rgba(94, 234, 180, 0.1);
+    background: rgba(78, 204, 163, 0.15);
+    color: var(--break-color);
   }
   .mode-label.long-break {
-    background: rgba(100, 181, 246, 0.1);
-    color: #8dc8f8;
-    box-shadow: 0 4px 16px rgba(100, 181, 246, 0.1);
+    background: rgba(52, 152, 219, 0.15);
+    color: var(--long-break-color);
   }
 
-  /* ══════════════════════════════════════
-     Ring progress
-     ══════════════════════════════════════ */
+  /* ── Ring progress ── */
   .ring-container {
     position: relative;
     width: 280px;
     height: 280px;
-    margin: 0 auto 24px;
+    margin: 0 auto 20px;
   }
   .ring-svg {
     transform: rotate(-90deg);
@@ -229,132 +114,72 @@
   }
   .ring-bg {
     fill: none;
-    stroke: var(--ring-track);
-    stroke-width: 7;
+    stroke: var(--ring-bg);
+    stroke-width: 8;
   }
   .ring-progress {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 7;
+    stroke-width: 8;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 12px var(--accent-soft));
     transition: stroke 0.5s ease, stroke-dashoffset 0.3s linear;
   }
-  .ring-progress.break {
-    stroke: var(--break-color);
-    filter: drop-shadow(0 0 12px var(--break-soft));
-  }
-  .ring-progress.long-break {
-    stroke: var(--long-break-color);
-    filter: drop-shadow(0 0 12px var(--long-break-soft));
-  }
+  .ring-progress.break { stroke: var(--break-color); }
+  .ring-progress.long-break { stroke: var(--long-break-color); }
 
-  /* Glow ring behind progress */
-  .ring-glow {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 16;
-    stroke-linecap: round;
-    opacity: 0.12;
-    filter: blur(2px);
-    transition: stroke 0.5s ease, stroke-dashoffset 0.3s linear;
-  }
-  .ring-glow.break { stroke: var(--break-color); }
-  .ring-glow.long-break { stroke: var(--long-break-color); }
-
-  /* ══════════════════════════════════════
-     Timer text
-     ══════════════════════════════════════ */
+  /* ── Timer text ── */
   .timer-text {
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 58px;
-    font-weight: 600;
+    font-size: 56px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 1px;
     color: #fff;
-    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
-    transition: all var(--transition);
+    letter-spacing: 2px;
+    transition: color 0.3s;
   }
 
-  /* ══════════════════════════════════════
-     Buttons
-     ══════════════════════════════════════ */
+  /* ── Buttons ── */
   .btn-group {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     justify-content: center;
     margin-bottom: 24px;
     flex-wrap: wrap;
   }
-
   .btn {
-    padding: 12px 26px;
+    padding: 12px 28px;
     border-radius: 50px;
-    border: 1px solid transparent;
-    font-size: 14px;
+    border: none;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+    transition: all var(--transition);
     letter-spacing: 0.3px;
     outline: none;
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    transition: all var(--transition);
-    position: relative;
-    overflow: hidden;
   }
-  .btn:active { transform: scale(0.94); }
+  .btn:active { transform: scale(0.95); }
 
-  /* Primary button — colored glass */
   .btn-primary {
-    background: rgba(255, 94, 122, 0.2);
-    border-color: rgba(255, 94, 122, 0.3);
+    background: var(--accent);
     color: #fff;
+    box-shadow: 0 4px 20px var(--accent-glow);
     min-width: 130px;
-    box-shadow:
-      0 4px 20px rgba(255, 94, 122, 0.15),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
-  .btn-primary:hover {
-    background: rgba(255, 94, 122, 0.28);
-    border-color: rgba(255, 94, 122, 0.45);
-    box-shadow:
-      0 8px 28px rgba(255, 94, 122, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    transform: translateY(-1px);
-  }
+  .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 6px 28px var(--accent-glow); }
   .btn-primary.pause {
-    background: rgba(255, 179, 71, 0.2);
-    border-color: rgba(255, 179, 71, 0.35);
-    box-shadow:
-      0 4px 20px rgba(255, 179, 71, 0.15),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-  .btn-primary.pause:hover {
-    background: rgba(255, 179, 71, 0.3);
-    border-color: rgba(255, 179, 71, 0.5);
-    box-shadow: 0 8px 28px rgba(255, 179, 71, 0.25);
+    background: #f0a500;
+    box-shadow: 0 4px 20px rgba(240, 165, 0, 0.35);
   }
 
-  /* Secondary button — clear glass */
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
+    background: var(--btn-bg);
+    color: var(--text);
   }
-  .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow:
-      0 4px 16px rgba(0, 0, 0, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    transform: translateY(-1px);
-  }
+  .btn-secondary:hover { background: var(--btn-hover); }
 
-  /* ══════════════════════════════════════
-     Session dots
-     ══════════════════════════════════════ */
+  /* ── Session dots ── */
   .session-dots {
     display: flex;
     gap: 10px;
@@ -362,114 +187,78 @@
     align-items: center;
   }
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--ring-bg);
     transition: all var(--transition);
   }
-  .dot.done {
-    background: rgba(255, 94, 122, 0.7);
-    border-color: rgba(255, 94, 122, 0.5);
-    box-shadow: 0 0 10px rgba(255, 94, 122, 0.35);
-  }
-  .dot.current {
-    background: #ff8fa3;
-    border-color: rgba(255, 94, 122, 0.6);
-    transform: scale(1.35);
-    box-shadow: 0 0 14px rgba(255, 94, 122, 0.45);
-  }
+  .dot.done { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .dot.current { background: var(--accent); transform: scale(1.3); }
   .session-label {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-secondary);
-    margin-left: 6px;
-    font-weight: 500;
+    margin-left: 8px;
   }
 
-  /* ══════════════════════════════════════
-     Settings panel — glass dropdown
-     ══════════════════════════════════════ */
+  /* ── Settings panel ── */
   .settings-panel {
     position: absolute;
-    top: 64px;
-    right: 16px;
-    width: 256px;
+    top: 60px;
+    right: 20px;
+    background: #1e1e3a;
+    border: 1px solid #333;
+    border-radius: 16px;
+    padding: 20px 24px;
+    width: 240px;
     text-align: left;
     z-index: 10;
-    padding: 22px 22px 18px;
-    border-radius: 22px;
-
-    /* Glass */
-    background: rgba(20, 20, 35, 0.75);
-    backdrop-filter: blur(50px) saturate(200%);
-    -webkit-backdrop-filter: blur(50px) saturate(200%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 20px 50px rgba(0, 0, 0, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-
     opacity: 0;
-    transform: translateY(-12px) scale(0.96);
+    transform: translateY(-10px);
     pointer-events: none;
-    transition: all 0.3s cubic-bezier(0.22, 0.9, 0.18, 1);
+    transition: all var(--transition);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
   }
   .settings-panel.open {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
     pointer-events: auto;
   }
   .settings-panel label {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-secondary);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     letter-spacing: 0.5px;
-    text-transform: uppercase;
   }
   .settings-panel input {
     width: 100%;
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #12122a;
     color: #fff;
     font-size: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     outline: none;
-    transition: all var(--transition);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    transition: border var(--transition);
   }
-  .settings-panel input:focus {
-    border-color: rgba(255, 94, 122, 0.5);
-    background: rgba(255, 94, 122, 0.06);
-    box-shadow: 0 0 20px rgba(255, 94, 122, 0.08);
-  }
+  .settings-panel input:focus { border-color: var(--accent); }
   .settings-panel .save-btn {
     width: 100%;
-    padding: 10px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 94, 122, 0.3);
-    background: rgba(255, 94, 122, 0.18);
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
     color: #fff;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: all var(--transition);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
   }
-  .settings-panel .save-btn:hover {
-    background: rgba(255, 94, 122, 0.28);
-    border-color: rgba(255, 94, 122, 0.5);
-    box-shadow: 0 6px 22px rgba(255, 94, 122, 0.2);
-  }
+  .settings-panel .save-btn:hover { filter: brightness(1.1); }
 
-  /* ══════════════════════════════════════
-     Overlay
-     ══════════════════════════════════════ */
+  /* ── Overlay ── */
   .overlay {
     position: fixed;
     inset: 0;
@@ -478,32 +267,19 @@
   }
   .overlay.show { display: block; }
 
-  /* ══════════════════════════════════════
-     Responsive
-     ══════════════════════════════════════ */
+  /* ── Responsive ── */
   @media (max-width: 480px) {
-    .card { padding: 32px 22px 28px; border-radius: 28px; }
+    .card { padding: 32px 24px 28px; }
     .ring-container { width: 220px; height: 220px; }
     .timer-text { font-size: 44px; }
-    .btn { padding: 10px 18px; font-size: 13px; }
+    .btn { padding: 10px 20px; font-size: 14px; }
     .btn-primary { min-width: 110px; }
-    .settings-panel { right: 8px; width: 230px; }
-    .orb-1 { width: 320px; height: 320px; top: -20%; left: -25%; }
-    .orb-2 { width: 280px; height: 280px; bottom: -20%; right: -20%; }
-    .orb-3 { width: 240px; height: 240px; }
+    .settings-panel { right: 10px; }
   }
 </style>
 </head>
 <body>
 
-<!-- Animated light orbs (iOS 液态玻璃背景光球) -->
-<div class="bg-orbs">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-</div>
-
-<!-- Glass card -->
 <div class="card">
   <!-- Settings gear -->
   <button class="settings-btn" id="settingsToggle" title="设置">⚙️</button>
@@ -514,9 +290,6 @@
   <!-- Ring progress -->
   <div class="ring-container" id="ringContainer">
     <svg class="ring-svg" viewBox="0 0 100 100">
-      <!-- Glow track behind -->
-      <circle class="ring-glow" id="ringGlow" cx="50" cy="50" r="44"
-              stroke-dasharray="276.46" stroke-dashoffset="0"/>
       <circle class="ring-bg" cx="50" cy="50" r="44"/>
       <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="44"
               stroke-dasharray="276.46" stroke-dashoffset="0"/>
@@ -567,7 +340,6 @@ const CIRCUMFERENCE = 2 * Math.PI * 44; // ~276.46
 // ── DOM refs ──
 const $timerText = document.getElementById('timerText');
 const $ringProgress = document.getElementById('ringProgress');
-const $ringGlow = document.getElementById('ringGlow');
 const $modeLabel = document.getElementById('modeLabel');
 const $btnStart = document.getElementById('btnStart');
 const $btnReset = document.getElementById('btnReset');
@@ -665,22 +437,12 @@ function notify(title, body) {
 function updateRing() {
   const progress = timeLeft / totalTime;
   const offset = CIRCUMFERENCE * (1 - progress);
-
-  // Update both progress and glow
   $ringProgress.style.strokeDashoffset = offset;
-  $ringGlow.style.strokeDashoffset = offset;
 
   // Color based on mode
   $ringProgress.classList.remove('break', 'long-break');
-  $ringGlow.classList.remove('break', 'long-break');
-  if (currentMode === MODES.SHORT_BREAK) {
-    $ringProgress.classList.add('break');
-    $ringGlow.classList.add('break');
-  }
-  if (currentMode === MODES.LONG_BREAK) {
-    $ringProgress.classList.add('long-break');
-    $ringGlow.classList.add('long-break');
-  }
+  if (currentMode === MODES.SHORT_BREAK) $ringProgress.classList.add('break');
+  if (currentMode === MODES.LONG_BREAK) $ringProgress.classList.add('long-break');
 }
 
 function updateTimerText() {
@@ -784,6 +546,7 @@ function pauseTimer() {
   clearInterval(timerId);
   timerId = null;
   updateStartButton();
+  // When paused, show "已暂停"
   const labels = { focus: '🍅已暂停', shortBreak: '☕已暂停', longBreak: '🌴已暂停' };
   document.title = `${$timerText.textContent} - ${labels[currentMode]}`;
 }
@@ -919,7 +682,7 @@ $btnSaveSettings.addEventListener('click', () => {
 
 // ── Keyboard shortcuts ──
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT') return; // Don't capture when typing in inputs
   switch (e.code) {
     case 'Space':
       e.preventDefault();
