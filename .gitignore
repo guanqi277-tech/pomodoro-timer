@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE / Editor
+.trae/
+.uploads/
+
+# PDF / Docs (non-code files)
+*.pdf
+
+# Thumbnails
+._*
